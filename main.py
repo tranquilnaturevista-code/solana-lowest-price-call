@@ -36,6 +36,13 @@ def main():
         print("gate failure: expected one price number, got %r" % numbers,
               file=sys.stderr)
         sys.exit(1)
+    # The brief bans ranges and hedges, so reject them outright rather
+    # than letting a softened call slip through.
+    hedges = ("maybe", "might", "could", "around", "between", " or ")
+    lowered = text.lower()
+    if any(word in lowered for word in hedges):
+        print("gate failure: entry contains a hedge", file=sys.stderr)
+        sys.exit(1)
     out_dir = os.path.abspath(os.environ.get("OUTPUT_DIR", "/output"))
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "entry.txt")
